@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>SOC - Gestion des incidents</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Écran de connexion -->
+  <div id="login-screen" class="login-screen">
+    <div class="login-card">
+      <h1>SOC - Gestion des incidents</h1>
+      <h2>Connexion sécurisée</h2>
+      <label class="field">
+        <span>Email / Identifiant</span>
+        <input type="email" id="login-email" />
+      </label>
+      <label class="field">
+        <span>Mot de passe</span>
+        <input type="password" id="login-password" />
+      </label>
+      <label class="checkbox">
+        <input type="checkbox" /> <span>Rester connecté</span>
+      </label>
+      <button id="login-btn" class="btn primary">Se connecter</button>
+      <button id="fake-admin-btn" class="btn ghost">Connexion démo analyste</button>
+      <a href="#" class="link">Mot de passe oublié ?</a>
+    </div>
+  </div>
+
+  <!-- Application -->
+  <div id="app" class="app hidden">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">SOC</div>
+        <div class="app-name">Incidents</div>
+      </div>
+      <nav class="nav">
+        <button class="nav-item active" data-view="dashboard">Tableau de bord</button>
+        <button class="nav-item" data-view="incidents">Incidents</button>
+        <button class="nav-item" data-view="report">Signaler un incident</button>
+      </nav>
+      <div class="sidebar-footer">
+        <span id="current-role">Analyste SOC</span>
+        <button id="logout-btn" class="btn ghost small">Déconnexion</button>
+      </div>
+    </aside>
+
+    <!-- Contenu principal -->
+    <main class="main">
+      <!-- DASHBOARD -->
+      <section id="view-dashboard" class="view active">
+        <header class="page-header">
+          <h1>Tableau de bord sécurité</h1>
+        </header>
+
+        <div class="kpi-grid">
+          <div class="card kpi">
+            <div class="kpi-label">Incidents actifs</div>
+            <div class="kpi-value" id="kpi-actifs">0</div>
+          </div>
+          <div class="card kpi">
+            <div class="kpi-label">Incidents critiques</div>
+            <div class="kpi-value" id="kpi-critiques">0</div>
+          </div>
+          <div class="card kpi">
+            <div class="kpi-label">Temps moyen de résolution</div>
+            <div class="kpi-value" id="kpi-temps">-</div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="card">
+            <h2>Incidents par type</h2>
+            <div id="chart-types" class="chart-placeholder">
+              Graphique barres (mock)
+            </div>
+          </div>
+          <div class="card">
+            <h2>Répartition par sévérité</h2>
+            <div id="chart-severity" class="chart-placeholder">
+              Graphique donut (mock)
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Incidents critiques</h2>
+          <table class="table" id="table-critical">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Type</th>
+                <th>Sévérité</th>
+                <th>Statut</th>
+                <th>Assigné à</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- LISTE INCIDENTS -->
+      <section id="view-incidents" class="view">
+        <header class="page-header">
+          <h1>Incidents</h1>
+          <div class="page-header-actions">
+            <input
+              type="search"
+              id="search-incidents"
+              class="input"
+              placeholder="Rechercher par ID, titre, email..."
+            />
+          </div>
+        </header>
+
+        <div class="filters">
+          <div class="filter-group">
+            <span class="filter-label">Statut</span>
+            <button class="chip filter-status active" data-status="all">Tous</button>
+            <button class="chip filter-status" data-status="Nouveau">Nouveau</button>
+            <button class="chip filter-status" data-status="À faire">À faire</button>
+            <button class="chip filter-status" data-status="En cours">En cours</button>
+            <button class="chip filter-status" data-status="Résolu">Résolu</button>
+          </div>
+          <div class="filter-group">
+            <span class="filter-label">Sévérité</span>
+            <button class="chip filter-severity active" data-severity="all">Toutes</button>
+            <button class="chip filter-severity" data-severity="Faible">Faible</button>
+            <button class="chip filter-severity" data-severity="Moyen">Moyen</button>
+            <button class="chip filter-severity" data-severity="Élevé">Élevé</button>
+            <button class="chip filter-severity" data-severity="Critique">Critique</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <table class="table" id="table-incidents">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Titre</th>
+                <th>Type</th>
+                <th>Sévérité</th>
+                <th>Statut</th>
+                <th>Assigné à</th>
+                <th>Date de création</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- DÉTAIL INCIDENT -->
+      <section id="view-incident-detail" class="view">
+        <header class="page-header">
+          <div>
+            <h1 id="detail-title">Incident # - </h1>
+            <div id="detail-severity-badge" class="badge severity">Sévérité</div>
+          </div>
+          <button id="back-to-list" class="btn ghost">Retour à la liste</button>
+        </header>
+
+        <div class="detail-layout">
+          <div class="detail-column">
+            <div class="card">
+              <h2>Informations</h2>
+              <p><strong>Type :</strong> <span id="detail-type"></span></p>
+              <p><strong>Déclaré par :</strong> <span id="detail-reporter"></span></p>
+              <p><strong>Date de création :</strong> <span id="detail-created"></span></p>
+            </div>
+
+            <div class="card">
+              <h2>Assignation</h2>
+              <label class="field">
+                <span>Assigné à</span>
+                <select id="detail-assignee">
+                  <option value="">Sélectionner un analyste</option>
+                  <option>Analyste 1</option>
+                  <option>Analyste 2</option>
+                  <option>Analyste 3</option>
+                </select>
+              </label>
+              <button id="assign-btn" class="btn primary">Assigner</button>
+            </div>
+
+            <div class="card">
+              <h2>Statut</h2>
+              <label class="field">
+                <span>Statut</span>
+                <select id="detail-status">
+                  <option>Nouveau</option>
+                  <option>À faire</option>
+                  <option>En cours</option>
+                  <option>Résolu</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div class="detail-column">
+            <div class="card">
+              <h2>Description initiale</h2>
+              <p id="detail-description"></p>
+            </div>
+
+            <div class="card">
+              <h2>Pièces jointes</h2>
+              <ul id="detail-attachments" class="attachments-list"></ul>
+            </div>
+
+            <div class="card">
+              <h2>Notes d’analyse</h2>
+              <div class="notes-list" id="detail-notes"></div>
+              <label class="field">
+                <span>Ajouter une note</span>
+                <textarea id="detail-new-note" rows="3"></textarea>
+              </label>
+              <button id="add-note-btn" class="btn primary">Ajouter la note</button>
+            </div>
+
+            <div class="detail-actions">
+              <button id="mark-resolved-btn" class="btn success">Marquer comme résolu</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SIGNALER INCIDENT -->
+      <section id="view-report" class="view">
+        <header class="page-header">
+          <h1>Signaler un incident</h1>
+        </header>
+
+        <div class="card form-card">
+          <form id="report-form">
+            <label class="field">
+              <span>Titre de l’incident</span>
+              <input type="text" id="report-title" required />
+            </label>
+
+            <label class="field">
+              <span>Type d’incident</span>
+              <select id="report-type" required>
+                <option value="">Sélectionner</option>
+                <option>Email suspect</option>
+                <option>Phishing</option>
+                <option>Malware</option>
+                <option>Intrusion</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Description détaillée</span>
+              <textarea id="report-description" rows="4" required></textarea>
+            </label>
+
+            <label class="field">
+              <span>Joindre une capture ou un fichier</span>
+              <input type="file" id="report-file" />
+            </label>
+
+            <label class="field">
+              <span>Email de contact (optionnel)</span>
+              <input type="email" id="report-email" />
+            </label>
+
+            <div class="form-actions">
+              <button type="submit" class="btn primary">Envoyer</button>
+              <button type="reset" class="btn ghost">Annuler</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="report-toast" class="toast hidden">
+          Incident créé. L’équipe sécurité va l’analyser.
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
